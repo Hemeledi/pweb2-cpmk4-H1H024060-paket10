@@ -1,6 +1,11 @@
 package models
 
-import "time"
+import (
+	"strings"
+	"time"
+
+	"gorm.io/gorm"
+)
 
 type Vehicle struct {
 	ID          uint      `gorm:"primaryKey" json:"id"`
@@ -11,4 +16,18 @@ type Vehicle struct {
 	Status      string    `gorm:"size:20;default:available" json:"status"`
 	CreatedAt   time.Time `json:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at"`
+}
+
+// Membersihkan data kendaraan sebelum disimpan.
+func (v *Vehicle) BeforeSave(tx *gorm.DB) error {
+	v.Name = strings.TrimSpace(v.Name)
+	v.Type = strings.TrimSpace(v.Type)
+	v.PlateNumber = strings.ToUpper(strings.TrimSpace(v.PlateNumber))
+	v.Status = strings.ToLower(strings.TrimSpace(v.Status))
+
+	if v.Status == "" {
+		v.Status = "available"
+	}
+
+	return nil
 }
