@@ -2,7 +2,6 @@ package controllers
 
 import (
 	"time"
-	"fmt"
 
 	"pweb2-cpmk4-H1H024060-paket10/app/models"
 	"pweb2-cpmk4-H1H024060-paket10/config"
@@ -25,7 +24,15 @@ func GetRentals(c fiber.Ctx) error {
 	query := config.DB.Preload("Vehicle").
 		Preload("Customer")
 
-	if status := c.Query("status"); status != "" {
+	// Filter berdasarkan status rental.
+	if status := strings.ToLower(strings.TrimSpace(c.Query("status"))); status != "" {
+		if status != "active" && status != "completed" {
+			return c.Status(400).JSON(fiber.Map{
+				"success": false,
+				"message": "Status rental tidak valid. Gunakan active atau completed",
+			})
+		}
+
 		query = query.Where("status = ?", status)
 	}
 
