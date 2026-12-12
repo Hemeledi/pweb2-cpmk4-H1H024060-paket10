@@ -21,23 +21,7 @@ func isValidPlateNumber(plate string) bool {
 	return err == nil && matched
 }
 
-func GetVehicles(c fiber.Ctx) error {
-	var vehicles []models.Vehicle
-
-	result := config.DB.Find(&vehicles)
-	if result.Error != nil {
-		return c.Status(500).JSON(fiber.Map{
-			"success": false,
-			"message": "Gagal mengambil data kendaraan",
-		})
-	}
-
-	return c.JSON(fiber.Map{
-		"success": true,
-		"data":    vehicles,
-	})
-}
-
+// Mengambil seluruh kendaraan dengan filter opsional.
 func GetVehicles(c fiber.Ctx) error {
 	var vehicles []models.Vehicle
 
@@ -55,13 +39,15 @@ func GetVehicles(c fiber.Ctx) error {
 
 	// Filter berdasarkan tarif maksimal.
 	if maxTarif := c.Query("max_tarif"); maxTarif != "" {
-		var tarif int64
-		if _, err := fmt.Sscan(maxTarif, &tarif); err != nil || tarif < 0 {
+		tarif, err := strconv.ParseInt(maxTarif, 10, 64)
+
+		if err != nil || tarif < 0 {
 			return c.Status(400).JSON(fiber.Map{
 				"success": false,
 				"message": "Parameter max_tarif tidak valid",
 			})
 		}
+
 		query = query.Where("daily_rate <= ?", tarif)
 	}
 
@@ -78,6 +64,33 @@ func GetVehicles(c fiber.Ctx) error {
 	})
 }
 
+// Mengambil detail satu kendaraan berdasarkan ID.
+func GetVehicle(c fiber.Ctx) error {
+	id, err := strconv.Atoi(c.Params("id"))
+
+	if err != nil || id <= 0 {
+		return c.Status(400).JSON(fiber.Map{
+			"success": false,
+			"message": "ID kendaraan tidak valid",
+		})
+	}
+
+	var vehicle models.Vehicle
+
+	if result := config.DB.First(&vehicle, id); result.Error != nil {
+		return c.Status(404).JSON(fiber.Map{
+			"success": false,
+			"message": "Kendaraan tidak ditemukan",
+		})
+	}
+
+	return c.JSON(fiber.Map{
+		"success": true,
+		"data":    vehicle,
+	})
+}
+
+// Menambahkan kendaraan baru.
 func CreateVehicle(c fiber.Ctx) error {
 	var vehicle models.Vehicle
 
@@ -111,8 +124,7 @@ func CreateVehicle(c fiber.Ctx) error {
 		vehicle.Status = "available"
 	}
 
-	result := config.DB.Create(&vehicle)
-	if result.Error != nil {
+	if result := config.DB.Create(&vehicle); result.Error != nil {
 		return c.Status(400).JSON(fiber.Map{
 			"success": false,
 			"message": "Gagal menambahkan kendaraan. Nomor polisi mungkin sudah digunakan.",
@@ -126,8 +138,10 @@ func CreateVehicle(c fiber.Ctx) error {
 	})
 }
 
+// Memperbarui data kendaraan.
 func UpdateVehicle(c fiber.Ctx) error {
 	id, err := strconv.Atoi(c.Params("id"))
+
 	if err != nil || id <= 0 {
 		return c.Status(400).JSON(fiber.Map{
 			"success": false,
@@ -136,6 +150,7 @@ func UpdateVehicle(c fiber.Ctx) error {
 	}
 
 	var vehicle models.Vehicle
+
 	if result := config.DB.First(&vehicle, id); result.Error != nil {
 		return c.Status(404).JSON(fiber.Map{
 			"success": false,
@@ -144,6 +159,7 @@ func UpdateVehicle(c fiber.Ctx) error {
 	}
 
 	var input models.Vehicle
+
 	if err := c.Bind().Body(&input); err != nil {
 		return c.Status(400).JSON(fiber.Map{
 			"success": false,
@@ -193,10 +209,12 @@ func UpdateVehicle(c fiber.Ctx) error {
 	})
 }
 
+// Menghapus kendaraan.
 func DeleteVehicle(c fiber.Ctx) error {
 	id := c.Params("id")
 
 	var vehicle models.Vehicle
+
 	if result := config.DB.First(&vehicle, id); result.Error != nil {
 		return c.Status(404).JSON(fiber.Map{
 			"success": false,
