@@ -1,4 +1,3 @@
-
 package controllers
 
 import (
@@ -22,11 +21,14 @@ type RentalRequest struct {
 func GetRentals(c fiber.Ctx) error {
 	var rentals []models.Rental
 
-	err := config.DB.Preload("Vehicle").
-		Preload("Customer").
-		Find(&rentals).Error
+	query := config.DB.Preload("Vehicle").
+		Preload("Customer")
 
-	if err != nil {
+	if status := c.Query("status"); status != "" {
+		query = query.Where("status = ?", status)
+	}
+
+	if err := query.Find(&rentals).Error; err != nil {
 		return c.Status(500).JSON(fiber.Map{
 			"success": false,
 			"message": "Gagal mengambil data rental",
