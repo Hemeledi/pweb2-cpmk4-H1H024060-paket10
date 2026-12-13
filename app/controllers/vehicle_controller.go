@@ -1,4 +1,3 @@
-
 package controllers
 
 import (
@@ -39,22 +38,43 @@ func GetVehicles(c fiber.Ctx) error {
 	})
 }
 
-func GetVehicle(c fiber.Ctx) error {
-	id := c.Params("id")
+func GetVehicles(c fiber.Ctx) error {
+	var vehicles []models.Vehicle
 
-	var vehicle models.Vehicle
-	result := config.DB.First(&vehicle, id)
+	query := config.DB.Model(&models.Vehicle{})
 
-	if result.Error != nil {
-		return c.Status(404).JSON(fiber.Map{
+	// Filter berdasarkan tipe kendaraan.
+	if tipe := c.Query("tipe"); tipe != "" {
+		query = query.Where("type = ?", tipe)
+	}
+
+	// Filter berdasarkan status kendaraan.
+	if status := c.Query("status"); status != "" {
+		query = query.Where("status = ?", status)
+	}
+
+	// Filter berdasarkan tarif maksimal.
+	if maxTarif := c.Query("max_tarif"); maxTarif != "" {
+		var tarif int64
+		if _, err := fmt.Sscan(maxTarif, &tarif); err != nil || tarif < 0 {
+			return c.Status(400).JSON(fiber.Map{
+				"success": false,
+				"message": "Parameter max_tarif tidak valid",
+			})
+		}
+		query = query.Where("daily_rate <= ?", tarif)
+	}
+
+	if err := query.Find(&vehicles).Error; err != nil {
+		return c.Status(500).JSON(fiber.Map{
 			"success": false,
-			"message": "Kendaraan tidak ditemukan",
+			"message": "Gagal mengambil data kendaraan",
 		})
 	}
 
 	return c.JSON(fiber.Map{
 		"success": true,
-		"data":    vehicle,
+		"data":    vehicles,
 	})
 }
 
