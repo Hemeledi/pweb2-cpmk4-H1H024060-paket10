@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"time"
+	"fmt"
 
 	"pweb2-cpmk4-H1H024060-paket10/app/models"
 	"pweb2-cpmk4-H1H024060-paket10/config"
@@ -251,17 +252,46 @@ type RevenueReport struct {
 func GetRevenueReport(c fiber.Ctx) error {
 	var reports []RevenueReport
 
-	err := config.DB.Table("rentals").
+	query := config.DB.Table("rentals").
 		Select(`
 			vehicles.type AS vehicle_type,
 			COUNT(rentals.id) AS total_rentals,
 			COALESCE(SUM(rentals.total_cost + rentals.late_fee), 0) AS total_revenue
 		`).
 		Joins("JOIN vehicles ON vehicles.id = rentals.vehicle_id").
-		Where("rentals.status = ?", "completed").
-		Group("vehicles.type").
-		Scan(&reports).Error
+		Where("rentals.status = ?", "completed")
 
+	dari := c.Query("dari")
+	sampai := c.Query("sampai")
+
+	if dari != "" {
+		if _, err := time.Parse("2006-01-02", dari); err != nil {
+			return c.Status(400).JSON(fiber.Map{
+				"success": false,
+				"message": "Format tanggal dari harus YYYY-MM-DD",
+			})
+		}
+		query = query.Where("DATE(rentals.actual_return_date) >= ?", dari)
+	}
+
+	if sampai != "" {
+		if _, err := time.Parse("2006-01-02", sampai); err != nil {
+			return c.Status(400).JSON(fiber.Map{
+				"success": false,
+				"message": "Format tanggal sampai harus YYYY-MM-DD",
+			})
+		}
+		query = query.Where("DATE(rentals.actual_return_date) <= ?", sampai)
+	}
+
+	if dari != "" && sampai != "" && sampai < dari {
+		return c.Status(400).JSON(fiber.Map{
+			"success": false,
+			"message": "Tanggal sampai tidak boleh sebelum tanggal dari",
+		})
+	}
+
+	err := query.Group("vehicles.type").Scan(&reports).Error
 	if err != nil {
 		return c.Status(500).JSON(fiber.Map{
 			"success": false,
