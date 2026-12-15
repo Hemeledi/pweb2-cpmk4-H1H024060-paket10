@@ -212,13 +212,28 @@ Migrasi tabel dilakukan otomatis menggunakan GORM ketika aplikasi dijalankan.
 Screenshot pengujian akan disimpan pada folder `screenshots/`.
 
 1. Pengujian CRUD kendaraan.
+   <img width="1087" height="982" alt="image" src="https://github.com/user-attachments/assets/c8f625ce-a9d7-4b46-86ef-71e79d7c209a" />
+   <img width="1078" height="916" alt="image" src="https://github.com/user-attachments/assets/1e279c5c-8ed4-4231-b785-0e175225445b" />
+
 2. Pengujian CRUD pelanggan.
-3. Pengujian transaksi rental dan validasi bentrok jadwal.
-4. Pengujian pengembalian kendaraan dan laporan pendapatan.
+ <img width="1073" height="875" alt="image" src="https://github.com/user-attachments/assets/5bcfeefe-0715-4793-80fd-73a22a752197" />
+ <img width="1045" height="955" alt="image" src="https://github.com/user-attachments/assets/4b2254d0-dfa5-40e3-958e-9d398fe046fc" />
+
+
+4. Pengujian transaksi rental dan validasi bentrok jadwal.
+ <img width="1086" height="1006" alt="image" src="https://github.com/user-attachments/assets/830de16d-90e1-4ab0-a57c-cd755fd2e8b7" />
+ <img width="1069" height="966" alt="image" src="https://github.com/user-attachments/assets/6c9ad082-b445-44f4-b97b-cbdfac8106ae" />
+
+
+6. Pengujian pengembalian kendaraan dan laporan pendapatan.
+   <img width="1070" height="638" alt="image" src="https://github.com/user-attachments/assets/a397f185-8a83-43d5-9cc8-9b86abc36417" />
+   <img width="1096" height="851" alt="image" src="https://github.com/user-attachments/assets/2763392b-d043-4c56-ad49-35e94e430b8c" />
+
+
 
 ## Video Demonstrasi
 
-Link video: BELUM DIISI
+Link video: (https://youtu.be/i2299GiGJwE?si=iaOgRi3lLsM9umJM)
 
 ## Repository
 
