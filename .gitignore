@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+
+vendor/
+*.exe
+*.test
+*.out
+
+.idea/
+.vscode/
+.DS_Store
